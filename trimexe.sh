@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Create stripped copies of DOS executables in one directory.
+# Create stripped copies of DOS executables inside a trim/ subdirectory.
 
 PROGRAM=${0##*/}
 STRIP_TOOL=${STRIP_TOOL:-i386-pc-msdosdjgpp-strip}
@@ -9,10 +9,10 @@ usage() {
     cat <<EOF
 Usage: $PROGRAM [--help] [--] <directory>
 
-Create a stripped copy of each .exe/.EXE file directly inside <directory>.
-The original is kept unchanged; output names add the suffix "str.exe"
-(e.g. game.exe -> gamestr.exe). Files already ending in "str.exe" are
-considered generated outputs and are skipped on later runs.
+Create a stripped copy of each .exe/.EXE file directly inside <directory>
+and write the stripped binaries to <directory>/trim/ keeping their original
+filenames (preserving DOS 8.3 names). Originals in <directory> are left
+unchanged, and subdirectories such as trim/ are not scanned.
 
 Options:
   -h, --help   Show this help message.
@@ -58,9 +58,12 @@ if [[ "$1" == -* && $ALLOW_DASH_DIR -eq 0 ]]; then
     exit 2
 fi
 
-DIR=$1
+DIR=${1%/}
+if [[ -z "$DIR" ]]; then
+    DIR=/
+fi
 if [[ ! -d "$DIR" ]]; then
-    printf "Error: directory does not exist: %s\n" "$DIR" >&2
+    printf "Error: directory does not exist: %s\n" "$1" >&2
     exit 1
 fi
 
@@ -75,10 +78,6 @@ candidates=("$DIR"/*.exe)
 source_files=()
 for file in "${candidates[@]}"; do
     [[ -f "$file" ]] || continue
-    filename=${file##*/}
-    if [[ "$filename" == *str.exe ]]; then
-        continue
-    fi
     source_files+=("$file")
 done
 
@@ -93,34 +92,42 @@ if ! command -v "$STRIP_TOOL" >/dev/null 2>&1; then
     exit 1
 fi
 
+OUT_DIR="$DIR/trim"
+if [[ -e "$OUT_DIR" && ! -d "$OUT_DIR" ]]; then
+    printf 'Error: output directory path exists and is not a directory: %s\n' "$OUT_DIR" >&2
+    exit 1
+fi
+
 # Catch case-insensitive output collisions before writing any copies.
 output_names=()
 for file in "${source_files[@]}"; do
     filename=${file##*/}
-    base=${filename%.*}
-    output_name=${base}str.exe
     for seen_name in "${output_names[@]}"; do
-        if [[ "$output_name" == "$seen_name" ]]; then
-            printf 'Error: output-name collision for %s\n' "$output_name" >&2
+        if [[ "$filename" == "$seen_name" ]]; then
+            printf 'Error: output-name collision for %s\n' "$filename" >&2
             exit 1
         fi
     done
-    output_names+=("$output_name")
+    output_names+=("$filename")
 done
+
+if ! mkdir -p "$OUT_DIR"; then
+    printf 'Error: could not create output directory: %s\n' "$OUT_DIR" >&2
+    exit 1
+fi
 
 failures=0
 for file in "${source_files[@]}"; do
     filename=${file##*/}
-    base=${filename%.*}
-    output="$DIR/${base}str.exe"
+    output="$OUT_DIR/$filename"
     if [[ -d "$output" ]]; then
         printf 'Error: output path is a directory: %s\n' "$output" >&2
         failures=1
         continue
     fi
 
-    ACTIVE_TEMP=$(mktemp "$DIR/.trimexe.XXXXXX") || {
-        printf 'Error: could not create a temporary file in %s\n' "$DIR" >&2
+    ACTIVE_TEMP=$(mktemp "$OUT_DIR/.trimexe.XXXXXX") || {
+        printf 'Error: could not create a temporary file in %s\n' "$OUT_DIR" >&2
         failures=1
         continue
     }

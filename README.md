@@ -21,11 +21,12 @@ A set of small C programs for MS-DOS, built with DJGPP and the SDL3 DOS backend.
 | `SHOWCASE.EXE` | `showcase.c` | Function-oriented SDL3 starter: 320×200 indexed display, palette fade, text/keyboard input, optional eight-way joystick, audio diagnostics and PCM effects, saved settings/high score, and a four-panel mini-shooter. **Arrows/WASD** move, **Space** fires, **T** edits the call sign, **F1** fades, **M** toggles music, **F2/F3** save/load settings, **-/+** adjusts volume, **Esc** exits; `/L` enables `SHOWCASE.LOG`. |
 | `SHOOTER.EXE` | `shooter.c` | Standalone full-screen 320×200 arcade shooter built on `showcase.c`. After the SDL3-DOS logo, shows `SHOWCASE/UFO.BMP` for 5 seconds (**Esc** skips straight to the menu), then starts runs with 1 descending UFO on one of 4 color-coded patterns; each hit spawns 2 new UFOs (up to 256 active) until an enemy collides with the ship. **Arrows/WASD** or joystick move, **Space**/button 1 launches/fires, **P** pauses, **T** edits pilot name, **M**/**-/+** control audio, **F2/F3** save/load, **Esc** asks `"EXIT? Y / N"` during play, returns to the menu on Game Over, and from the main menu fades out to DOS text mode printing `"¡Gracias por jugar!"`; `/L` enables `SHOOTER.LOG`. |
 | `SKYHOP.EXE` | `skyhop.c` | Independent procedurally generated 320×200 platform runner for 486+; **A/D/arrows** move, **Space/W/Up** jump, **P** pauses, **Esc** returns to menu. Survival-time Top 10. |
-| `TETSDL3.EXE` | `tetrisdl3.c`, `tetris_rules.h`, `tetris_scores.h` | 486+ falling-block arcade: centered 10×20 board, 3-second splash + 3-second title, flashing clears, Kenney CC0 effects and music, named Top 10 and separate menu/leaderboard screens rotating every 5 seconds. [Game guide](TETRISDL3_DESIGN.md). |
+| `TETSDL3.EXE` | `tetrisdl3.c`, `tetris_rules.h`, `tetris_scores.h` | 486+ falling-block arcade: centered 10×20 board, 3-second splash + 3-second title, flashing clears, Kenney CC0 effects and music, named Top 10 and separate menu/leaderboard screens rotating every 5 seconds. |
 | `DINO.EXE` | `dinorun.c` | The runner attempts to dodge automatically; random agility can make its timing imprecise. Place a cactus with **Q** or a bird with **P**. Sprites default to half size (`/s 2`); `/h` shows help. **Space** starts/pauses and **Esc** exits. The Top 10 ranks shorter times first. |
-| `VTEST.EXE` | `vtest.c`, `vtest_chart.h` | 486+ BIOS VGA/VBE and SDL3 **video test card** for 320×200 through 1024×768 and advertised color depths. **B/K/S** select BIOS/banked BIOS/SDL3, **Enter** starts; each card lasts 10 seconds or until **Esc** returns to menu; **Esc** in menu exits. `/LIST`, `/LISTSDL` enumerate modes. [Bilingual guide](VTEST_GUIDE.md). |
+| `VTEST.EXE` | `vtest.c`, `vtest_chart.h` | 486+ BIOS VGA/VBE and SDL3 **video test card** for 320×200 through 1024×768 and advertised color depths. **B/K/S** select BIOS/banked BIOS/SDL3, **Enter** starts; each card lasts 10 seconds or until **Esc** returns to menu; **Esc** in menu exits. `/LIST`, `/LISTSDL` enumerate modes. |
+| `INPUTDMO.EXE` | `inputdmo.c` | 486+ real-time 320×200 **input diagnostic** for keyboard, mouse, and joystick. Displays paginated SDL keyboard scancodes (**PgUp/PgDn**), mouse position/buttons/wheel/relative motion with crosshair, joystick axes/hats/buttons with hotplug (**J** cycles joystick pages), and last event. **Esc** exits; `/L` enables `INPUTDMO.LOG`; `/H` shows help. |
 
-Dino, Shooter and SKYHOP first show the reusable three-second SDL3-DOS logo with fade-in, a one-shot voice at full brightness, and fade-out; Esc skips only this logo. Copy `sdl3_splash.h` and `SPLASH/` to reuse it in another SDL3 program; see the bilingual [splash integration guide](SDL3_SPLASH_GUIDE.md). Shooter then shows its existing five-second UFO screen unchanged. `/H` prints help directly. The one header-only function borrows the game's existing window, INDEX8 canvas and optional audio stream, then restores its palette. It does not create another SDL session or alter SKYHOP's `/L` phase measurements.
+Dino, Shooter and SKYHOP first show the reusable three-second SDL3-DOS logo with fade-in, a one-shot voice at full brightness, and fade-out; Esc skips only this logo. Copy `sdl3_splash.h` and `SPLASH/` to reuse it in another SDL3 program. Shooter then shows its existing five-second UFO screen unchanged. `/H` prints help directly. The one header-only function borrows the game's existing window, INDEX8 canvas and optional audio stream, then restores its palette. It does not create another SDL session or alter SKYHOP's `/L` phase measurements.
 
 ## Screenshots
 
@@ -41,6 +42,7 @@ Dino, Shooter and SKYHOP first show the reusable three-second SDL3-DOS logo with
 | `SKYHOP.EXE` | ![SKYHOP.EXE running in DOSBox-X](docs/skyhop.png) |
 | `TETSDL3.EXE` | ![TETSDL3.EXE running in DOSBox-X](docs/tetsdl3.png) |
 | `VTEST.EXE` | ![VTEST.EXE running in DOSBox-X](docs/vteststr.png) |
+| `INPUTDMO.EXE` | ![INPUTDMO.EXE running in DOSBox-X](docs/inputdmo.png) |
 
 The arcade graphics examples request 320×200 indexed-color surfaces where supported; **VTEST.EXE** separately probes the advertised VGA/VBE modes up to 1024×768 in BIOS and SDL3. Mistify renders with a 256-color palette; Dino Fall uses a shared grayscale palette and transparent key; Showcase and Shooter use the same RGB 3:3:2 palette as their converted sprite BMPs; SKYHOP has its own shared exact-color palette and transparent index 0. These programs use SDL software surfaces; the DOS backend uses VGA/VESA and does not require OpenGL or GPU acceleration. In-program text and command-line help are in English.
 
@@ -140,7 +142,7 @@ cmake -S "$DEMO_DIR" -B "$DEMO_DIR/build-dos" \
 cmake --build "$DEMO_DIR/build-dos" --parallel
 ```
 
-The toolchain file is named `i586-pc-msdosdjgpp.cmake`; the compiler is explicitly set to `i386-pc-msdosdjgpp-gcc`. CMake creates `hello.exe`, `mistify.exe`, `sbtest.exe`, `modplay.exe`, `showcase.exe`, `shooter.exe`, `skyhop.exe`, `tetsdl3.exe`, `dino.exe`, and `vtest.exe` in the selected build directory. The `SHOWCASE/` runtime assets are copied beside the executables for both `showcase.exe` and `shooter.exe`. If changing compiler or toolchain after configuration, use a fresh build directory so CMake does not reuse the old cache.
+The toolchain file is named `i586-pc-msdosdjgpp.cmake`; the compiler is explicitly set to `i386-pc-msdosdjgpp-gcc`. CMake creates `hello.exe`, `fontdemo.exe`, `mistify.exe`, `sbtest.exe`, `modplay.exe`, `showcase.exe`, `shooter.exe`, `skyhop.exe`, `tetsdl3.exe`, `dino.exe`, `vtest.exe`, and `inputdmo.exe` in the selected build directory. The `SHOWCASE/` runtime assets are copied beside the executables for both `showcase.exe` and `shooter.exe`. If changing compiler or toolchain after configuration, use a fresh build directory so CMake does not reuse the old cache.
 
 ### Release build optimized for size
 
@@ -168,7 +170,7 @@ After building, `trimexe.sh` can make stripped copies of the executables in a bu
 bash "$DEMO_DIR/trimexe.sh" "$DEMO_DIR/build-dos-small"
 ```
 
-It scans only the specified directory (not its subdirectories), accepts `.exe` and `.EXE`, and creates a sibling copy with `str.exe` appended to the base name (for example, `dino.exe` becomes `dinostr.exe`). It uses `i386-pc-msdosdjgpp-strip --strip-all`, so symbols including debug symbols are removed from the copies. Existing files ending in `str.exe` are skipped, which makes repeat runs safe. The DJGPP strip utility must be on `PATH`; set `STRIP_TOOL=/path/to/i386-pc-msdosdjgpp-strip` to override it. Run `bash "$DEMO_DIR/trimexe.sh" --help` for usage and options.
+It scans only the specified directory (not its subdirectories), accepts `.exe` and `.EXE`, and writes the stripped copies into a `trim/` subdirectory inside that directory while keeping each executable's original DOS 8.3 filename (for example, `build-dos-small/dino.exe` becomes `build-dos-small/trim/dino.exe`). It uses `i386-pc-msdosdjgpp-strip --strip-all`, so symbols including debug symbols are removed from the copies while the originals remain untouched. Because subdirectories are not scanned, repeat runs safely overwrite only the stripped copies in `trim/`. The DJGPP strip utility must be on `PATH`; set `STRIP_TOOL=/path/to/i386-pc-msdosdjgpp-strip` to override it. Run `bash "$DEMO_DIR/trimexe.sh" --help` for usage and options.
 
 ### Release build for 486-class performance
 
@@ -243,11 +245,11 @@ Each run starts with **1 UFO** descending from the top on one of four color-iden
 
 ### Reusable SDL3-DOS logo intro
 
-The single function in [`sdl3_splash.h`](sdl3_splash.h) runs **after** Dino, Shooter and SKYHOP initialize their own video/audio but before their game loops. It does not open another SDL window, drawing canvas or sound device (SDL_LoadBMP uses one temporary image surface). Keep `SPLASH/SDL3DOS.BMP` and `SPLASH/ZARVOX.WAV` with the executable. It temporarily uses the logo's exact 12 colors on the game's indexed canvas, then restores the game's original palette. It fades the logo in over 0.5 s, holds it for 2 s and fades it out over 0.5 s (**3 s total**), starting the ~0.94 s WAV as soon as fade-in completes. Esc continues immediately, closing the splash window quits; missing audio produces a silent picture, and missing splash assets do not block the game. Runtime resources can be regenerated from `splash-src/` with `python3 tools/convert_sdl3_splash.py splash-src SPLASH` (standard library only). See [SDL3_SPLASH_GUIDE.md](SDL3_SPLASH_GUIDE.md) for the one-call API, audio-format requirement and tests. The splash audio/artwork has separate provenance; do not assume the code's MIT license covers it.
+The single function in [`sdl3_splash.h`](sdl3_splash.h) runs **after** Dino, Shooter and SKYHOP initialize their own video/audio but before their game loops. It does not open another SDL window, drawing canvas or sound device (SDL_LoadBMP uses one temporary image surface). Keep `SPLASH/SDL3DOS.BMP` and `SPLASH/ZARVOX.WAV` with the executable. It temporarily uses the logo's exact 12 colors on the game's indexed canvas, then restores the game's original palette. It fades the logo in over 0.5 s, holds it for 2 s and fades it out over 0.5 s (**3 s total**), starting the ~0.94 s WAV as soon as fade-in completes. Esc continues immediately, closing the splash window quits; missing audio produces a silent picture, and missing splash assets do not block the game. Runtime resources can be regenerated from `splash-src/` with `python3 tools/convert_sdl3_splash.py splash-src SPLASH` (standard library only). The splash audio/artwork has separate provenance; do not assume the code's MIT license covers it.
 
 ### SKYHOP — endless platform runner (486+)
 
-For a source-level reading map, **phase transition table**, timing rationale and steps to rebuild or adapt the game, see the bilingual [SKYHOP source guide](SKYHOP_GUIDE.md). The comments in `skyhop.c` follow the same structure.
+The comments in `skyhop.c` document the source layout, phase transitions, and timing rationale.
 
 ```text
 SKYHOP.EXE
@@ -261,7 +263,7 @@ SKYHOP.EXE /L
 
 Run `SKYHOP.EXE /L` from a **writable** current directory. Wait at least 10 seconds on the title, play for 20–30 seconds, return to the title with Esc, then press Esc again to exit normally. Send the resulting `SKYHOP.LOG` (and note the CPU, RAM and video card/mode). Copy the log before another `/L` run: a new run replaces it. `/L` is the only option that enables this log; normal runs make no log or per-frame timing calls. There is **no per-frame disk writing**: measurements accumulate in RAM, with summaries approximately every 5 seconds, at phase changes and on clean exit.
 
-If SKYHOP exits before its title, `/L` now flushes `STARTUP` checkpoints at option parsing, score loading, SDL video, sprites, window/surface, audio, intro and loop entry. The last checkpoint (or `required_image_error`/`init_failed`) helps locate an early failure; `intro_end result=0/1/2/3` means completed/skip/quit/unavailable. These are **startup-only** writes, never per-frame. A missing, corrupt or palette-incompatible required `Images/PLATFORM/*.BMP` also prints its relative filename and reason on the DOS console **without `/L`**, after text mode is restored; leave the DOS prompt open to read it. Jump/loss WAVs contain ~60-70 ms of leading silence; sound routines play the supplied assets unmodified. The three programs call the shared intro at distinct lifecycle points; see the call-site table in [SDL3_SPLASH_GUIDE.md](SDL3_SPLASH_GUIDE.md).
+If SKYHOP exits before its title, `/L` now flushes `STARTUP` checkpoints at option parsing, score loading, SDL video, sprites, window/surface, audio, intro and loop entry. The last checkpoint (or `required_image_error`/`init_failed`) helps locate an early failure; `intro_end result=0/1/2/3` means completed/skip/quit/unavailable. These are **startup-only** writes, never per-frame. A missing, corrupt or palette-incompatible required `Images/PLATFORM/*.BMP` also prints its relative filename and reason on the DOS console **without `/L`**, after text mode is restored; leave the DOS prompt open to read it. Jump/loss WAVs contain ~60-70 ms of leading silence; sound routines play the supplied assets unmodified. The three programs call the shared intro at distinct lifecycle points.
 
 `PERF setup` reports the actual SDL screen size, pixel format, pitch, indexed canvas and whether the two surfaces are shared. For each `phase`, the `PERF` lines report wall time, loop frames/FPS, **`drawn`/`draw_fps` (actual screen redraws)** and **average/maximum milliseconds** for `events`, `physics`, `audio`, `clear` (lock + background), `sky`, `terrain` (platforms + character), `hud_menu` (HUD, title and Top 10), `present` (including any index-to-screen conversion and SDL video transfer), `delay` and the full `frame`. On static screens (title, pause and game over), rendering is skipped until something changes while audio continues: rendering-stage averages use `drawn` as the divisor; event/audio/frame averages use all loop frames. The 16 ms target is a **soft pacing goal** of about 62.5 loop iterations/s (near 60 Hz), **not** VGA sync or a hard frame budget: an iteration waits only for the unused part of 16 ms; an overdue iteration calls `SDL_Delay(0)` to yield the cooperative DOS audio scheduler without adding a fixed delay. Separately, physics uses <=8 ms substeps and clamps an unusually long elapsed delta to 64 ms. `work_gt16` counts frames whose work before that adaptive delay exceeded 16 ms. During play, `raw_ms` is elapsed wall time, `simulated_ms` is the time the physics received, and `capped64` counts frame deltas truncated to 64 ms. High `capped64` can make the displayed survival time fall behind real time. Logging and timing probes themselves add some overhead; compare with a normal run. Only logs obtained on the target hardware are hardware performance measurements; an emulator is not a substitute.
 
@@ -329,6 +331,21 @@ Defaults are **22050 Hz, 8-bit, mono**. `/R` accepts `11025`, `22050`, or `44100
 The player mixes four PCM voices and supports common ProTracker effects, including arpeggio, slides, portamento, vibrato, sample offset, volume slide, pattern jump/break, speed/BPM, and several `E` sub-effects. Eight-bit playback uses nearest-neighbor sample reads; 16-bit playback uses linear interpolation. The target audio queue is about 65 ms. The UI refreshes at 10 Hz, drawing a full frame initially and then updating changed regions with SDL dirty rectangles. Transfer savings depend on the video mode; a linear framebuffer path may still copy the full screen. This is not a complete tracker implementation, so uncommon effects may be ignored and playback can differ from a full-featured MOD player.
 
 `/L` enables `MODPLAY.LOG`, which records module/audio setup, playback position, and periodic audio-fill and drawing-time statistics. Logging is off by default. Audio-queue-empty events are useful warning signals but do not necessarily mean the hardware buffer has already run out of sound.
+
+### Input diagnostic (INPUTDMO.EXE)
+
+```text
+INPUTDMO.EXE
+INPUTDMO.EXE /L
+INPUTDMO.EXE /H
+```
+
+`INPUTDMO.EXE` (`inputdmo.c`) opens a 320×200 indexed display to inspect keyboard, mouse, and joystick state in real time through SDL3:
+
+- **Keyboard:** displays SDL scancodes across pages of 128 keys (`PgUp`/`PgDn` switches pages), highlighting currently pressed scancodes in green alongside the pressed-key count.
+- **Mouse:** displays cursor coordinates (`X`/`Y`) with a live crosshair, button indicators (`L`, `R`, `M`, `X1`, `X2`), wheel total, and last relative motion delta.
+- **Joystick:** detects gameport/SDL joysticks with hotplug support and shows axes, hats, and buttons (`J` cycles pages when a device has more axes/buttons/hats); keyboard and mouse remain fully usable when no joystick is attached.
+- **Status bar & options:** the bottom bar prints the most recent input event. Press **Esc** to exit; `/L` (`/LOG`) enables optional startup/exit logging to `INPUTDMO.LOG` (disabled by default); `/H` prints command-line usage without opening video.
 
 ## TETRISDL3: illustrated 486+ arcade, records and sound
 
