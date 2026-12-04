@@ -143,6 +143,11 @@ if(VTEST_BUILD_TESTS AND NOT CMAKE_SYSTEM_NAME STREQUAL "DOS")
     add_test(NAME vtest_chart_regressions COMMAND vtest_chart_tests)
 endif()
 
+# INPUTDEMO: real-time keyboard, mouse, and joystick state display.
+add_executable(inputdmo inputdmo.c)
+target_link_libraries(inputdmo PRIVATE SDL3::SDL3)
+target_compile_options(inputdmo PRIVATE -Wall -Wextra -Werror)
+
 # Short DOS 8.3 executable name for the obstacle-placement game.
 add_executable(dino dinorun.c)
 target_link_libraries(dino PRIVATE SDL3::SDL3)
